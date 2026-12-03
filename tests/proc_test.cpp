@@ -55,7 +55,7 @@ static juce::AudioBuffer<float> testSignal (double sr, int ch, float amp)
     for (int c = 0; c < ch; ++c)
         for (int i = 0; i < b.getNumSamples(); ++i)
         {
-            double v = 0; for (int k = 0; k < 8; ++k) v += std::sin (2 * M_PI * f[k] * i / sr + phs[k] + c);
+            double v = 0; for (int k = 0; k < 8; ++k) v += std::sin (2 * juce::MathConstants<double>::pi * f[k] * i / sr + phs[k] + c);
             b.setSample (c, i, (float) (amp * v / 8));
         }
     return b;
@@ -85,7 +85,7 @@ int main()
             // (transformer models add a little LF phase shift, so a sample null is not expected)
             auto tone = [&] (const juce::AudioBuffer<float>& x, int off, double f) {
                 std::complex<double> acc = 0;
-                for (int i = 0; i < len; ++i) acc += (double) x.getSample (0, start + off + i) * std::polar (1.0, -2 * M_PI * f * i / sr);
+                for (int i = 0; i < len; ++i) acc += (double) x.getSample (0, start + off + i) * std::polar (1.0, -2 * juce::MathConstants<double>::pi * f * i / sr);
                 return std::abs (acc); };
             double worst = 0;
             for (double f : { 97.0, 233.0, 557.0, 1013.0, 2111.0, 3907.0, 7001.0, 9973.0 })
