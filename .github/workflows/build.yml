@@ -20,6 +20,13 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
       - name: Build
         run: cmake --build build --config Release --parallel 4
+      - name: Test (plugin-level)
+        shell: bash
+        run: |
+          cmake -S . -B build-test -DCMAKE_BUILD_TYPE=Release -DS73_BUILD_TESTS=ON ${{ matrix.extra }}
+          cmake --build build-test --config Release --target ProcTest --parallel 4
+          exe=$(find build-test -name 'ProcTest' -type f -perm -u+x -o -name 'ProcTest.exe' -type f | head -1)
+          "$exe"
       - name: Collect
         shell: bash
         run: |

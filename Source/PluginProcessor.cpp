@@ -32,9 +32,12 @@ Processor73::Processor73()
 
 bool Processor73::isBusesLayoutSupported (const BusesLayout& l) const
 {
-    auto out = l.getMainOutputChannelSet();
-    if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo()) return false;
-    return out == l.getMainInputChannelSet();
+    // mono->mono, stereo->stereo, mono->stereo
+    auto in = l.getMainInputChannelSet(), out = l.getMainOutputChannelSet();
+    const auto mono = juce::AudioChannelSet::mono(), stereo = juce::AudioChannelSet::stereo();
+    if (out != mono && out != stereo) return false;
+    if (in != mono && in != stereo) return false;
+    return in == out || (in == mono && out == stereo);
 }
 
 s73::Params Processor73::readParams() const
@@ -50,9 +53,13 @@ s73::Params Processor73::readParams() const
 
 void Processor73::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    // linear-phase FIR half-band filters + integer latency so the host's
+    // plugin-delay compensation lines this track up exactly with the others
     oversampler = std::make_unique<juce::dsp::Oversampling<float>> (2, osFactorLog2,
-                      juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, false);
-    oversampler->initProcessing ((size_t) samplesPerBlock);
+                      juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
+    maxBlock = (size_t) juce::jmax (1, samplesPerBlock);
+    oversampler->initProcessing (maxBlock);
+    oversampler->reset();
     for (auto& c : chans) { c.prepare (sampleRate * (1 << osFactorLog2)); c.setParams (readParams(), true); }
     setLatencySamples (juce::roundToInt (oversampler->getLatencyInSamples()));
 }
@@ -60,22 +67,33 @@ void Processor73::prepareToPlay (double sampleRate, int samplesPerBlock)
 void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
-    const int nCh = juce::jmin (buffer.getNumChannels(), 2);
+    const int numIn = getTotalNumInputChannels(), numOut = getTotalNumOutputChannels();
+    const int nCh = juce::jmin (numIn, numOut, buffer.getNumChannels(), 2);
     for (int c = nCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
+    if (nCh == 0 || buffer.getNumSamples() == 0) return;
 
     auto p = readParams();
     for (int c = 0; c < nCh; ++c) chans[(size_t) c].setParams (p);
 
-    juce::dsp::AudioBlock<float> block (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) buffer.getNumSamples());
-    auto os = oversampler->processSamplesUp (block);
-    for (size_t c = 0; c < os.getNumChannels(); ++c)
+    juce::dsp::AudioBlock<float> whole (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) buffer.getNumSamples());
+    // hosts may send blocks larger than announced: process in chunks
+    for (size_t start = 0; start < whole.getNumSamples(); start += maxBlock)
     {
-        auto* d = os.getChannelPointer (c);
-        auto& dsp = chans[c];
-        for (size_t i = 0; i < os.getNumSamples(); ++i)
-            d[i] = (float) dsp.process (d[i]);
+        auto block = whole.getSubBlock (start, juce::jmin (maxBlock, whole.getNumSamples() - start));
+        auto os = oversampler->processSamplesUp (block);
+        for (size_t c = 0; c < os.getNumChannels(); ++c)
+        {
+            auto* d = os.getChannelPointer (c);
+            auto& dsp = chans[c];
+            for (size_t i = 0; i < os.getNumSamples(); ++i)
+                d[i] = (float) dsp.process (d[i]);
+        }
+        oversampler->processSamplesDown (block);
     }
-    oversampler->processSamplesDown (block);
+
+    // mono in -> stereo out: duplicate the processed channel
+    if (numIn == 1 && numOut == 2 && buffer.getNumChannels() >= 2)
+        buffer.copyFrom (1, 0, buffer, 0, 0, buffer.getNumSamples());
 }
 
 void Processor73::getStateInformation (juce::MemoryBlock& dest)

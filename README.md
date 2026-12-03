@@ -36,4 +36,13 @@ cmake --build build --config Release
 GitHub에 올리면 `.github/workflows/build.yml`이 Windows/macOS 빌드를 자동으로 만들어 Actions 탭의 Artifacts로 내려받을 수 있습니다.
 
 ## 테스트
-`tests/measure.cpp` : 왜곡률·주파수 응답 측정 (`g++ -O2 -std=c++17 tests/measure.cpp -o measure && ./measure 1000 1`)
+- `tests/measure.cpp` : DSP 코어 왜곡률·주파수 응답 측정 (`g++ -O2 -std=c++17 tests/measure.cpp -o measure && ./measure 1000 1`)
+- `tests/proc_test.cpp` : 플러그인 단위 테스트 (`cmake -S . -B build -DS73_BUILD_TESTS=ON && cmake --build build && ./build/ProcTest`)
+  - 44.1k / 48k / 88.2k / 96k / 192k × 스테레오, 모노, 모노→스테레오
+  - 보고한 지연시간과 실제 지연 일치 (DAW 지연 보정용)
+  - 블록 크기가 달라도 결과 동일 (실시간 재생 = 바운스)
+  - 극단 설정에서 NaN/Inf 없음, 프로젝트 저장/불러오기 시 설정 유지
+
+## DAW 호환
+VST3를 지원하는 DAW(Reaper, Studio One, Cubase, Ableton Live, FL Studio, Bitwig 등)와 맥 AU(Logic)에서 사용할 수 있습니다.
+Pro Tools(AAX)는 Avid 개발자 계약과 서명이 필요해서 지원하지 않습니다.

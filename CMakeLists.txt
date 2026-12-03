@@ -27,3 +27,11 @@ target_compile_definitions(SeventyThreeStyle PUBLIC
 target_link_libraries(SeventyThreeStyle PRIVATE
   juce::juce_audio_utils juce::juce_dsp
   PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+option(S73_BUILD_TESTS "Build plugin-level tests" OFF)
+if(S73_BUILD_TESTS)
+  add_executable(ProcTest tests/proc_test.cpp)
+  target_link_libraries(ProcTest PRIVATE SeventyThreeStyle juce::juce_recommended_config_flags)
+  target_include_directories(ProcTest PRIVATE $<TARGET_PROPERTY:SeventyThreeStyle,INCLUDE_DIRECTORIES>)
+  target_compile_definitions(ProcTest PRIVATE $<TARGET_PROPERTY:SeventyThreeStyle,COMPILE_DEFINITIONS>)
+endif()

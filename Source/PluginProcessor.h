@@ -33,6 +33,7 @@ private:
     s73::Params readParams() const;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
     std::array<s73::Preamp73, 2> chans;
+    size_t maxBlock = 512;
     static constexpr int osFactorLog2 = 2;   // 4x oversampling
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Processor73)
 };
