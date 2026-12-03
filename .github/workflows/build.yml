@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+            extra: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp -R build/SeventyThreeStyle_artefacts/Release/VST3/*.vst3 dist/
+          if [ -d build/SeventyThreeStyle_artefacts/Release/AU ]; then cp -R build/SeventyThreeStyle_artefacts/Release/AU/*.component dist/; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 73StylePreamp-${{ matrix.name }}
+          path: dist

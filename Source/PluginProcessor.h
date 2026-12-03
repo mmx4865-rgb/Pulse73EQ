@@ -1,0 +1,38 @@
+#pragma once
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_dsp/juce_dsp.h>
+#include "Preamp73.h"
+
+class Processor73 : public juce::AudioProcessor
+{
+public:
+    Processor73();
+    void prepareToPlay (double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+    bool isBusesLayoutSupported (const BusesLayout&) const override;
+    void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+    bool hasEditor() const override { return true; }
+    const juce::String getName() const override { return "73 Style Preamp"; }
+    bool acceptsMidi() const override { return false; }
+    bool producesMidi() const override { return false; }
+    double getTailLengthSeconds() const override { return 0.0; }
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram (int) override {}
+    const juce::String getProgramName (int) override { return {}; }
+    void changeProgramName (int, const juce::String&) override {}
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
+
+    juce::AudioProcessorValueTreeState apvts;
+    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+
+private:
+    s73::Params readParams() const;
+    std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
+    std::array<s73::Preamp73, 2> chans;
+    static constexpr int osFactorLog2 = 2;   // 4x oversampling
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Processor73)
+};
