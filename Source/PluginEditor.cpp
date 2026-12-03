@@ -112,7 +112,7 @@ void Editor73::paint (juce::Graphics& g)
     g.fillRect (title);
     g.setColour (col::accent);
     g.setFont (juce::FontOptions (20.f, juce::Font::bold));
-    g.drawText ("73 STYLE PREAMP", title.reduced (16, 0), juce::Justification::centredLeft);
+    g.drawText ("PULSE73EQ", title.reduced (16, 0), juce::Justification::centredLeft);
     g.setColour (col::text.withAlpha (0.55f));
     g.setFont (juce::FontOptions (12.f));
     g.drawText ("class-A preamp + inductor-style EQ", title.reduced (16, 0), juce::Justification::centredRight);

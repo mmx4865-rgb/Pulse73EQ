@@ -31,9 +31,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp -R build/SeventyThreeStyle_artefacts/Release/VST3/*.vst3 dist/
-          if [ -d build/SeventyThreeStyle_artefacts/Release/AU ]; then cp -R build/SeventyThreeStyle_artefacts/Release/AU/*.component dist/; fi
+          cp -R build/Pulse73EQ_artefacts/Release/VST3/*.vst3 dist/
+          if [ -d build/Pulse73EQ_artefacts/Release/AU ]; then cp -R build/Pulse73EQ_artefacts/Release/AU/*.component dist/; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: 73StylePreamp-${{ matrix.name }}
+          name: Pulse73EQ-${{ matrix.name }}
           path: dist

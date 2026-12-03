@@ -1,4 +1,4 @@
-# 73 Style Preamp
+# Pulse73EQ
 
 1073 회로(EH10023, BA283, BA284, B182/B205/B211 도면)를 바탕으로 만든 개인용 프리앰프·EQ 플러그인입니다.
 (Neve와 무관한 비공식 제작물이며, 지인끼리 쓰기 위한 것입니다.)
@@ -22,10 +22,10 @@
 - 내부 4배 오버샘플링.
 
 ## 설치
-- **Windows**: `73 Style Preamp.vst3` 폴더를 `C:\Program Files\Common Files\VST3\` 에 복사
+- **Windows**: `Pulse73EQ.vst3` 폴더를 `C:\Program Files\Common Files\VST3\` 에 복사
 - **macOS**: `.vst3` 는 `~/Library/Audio/Plug-Ins/VST3/`, `.component`(AU)는 `~/Library/Audio/Plug-Ins/Components/` 에 복사.
   서명되지 않은 빌드라 터미널에서 한 번 실행:
-  `xattr -cr ~/Library/Audio/Plug-Ins/VST3/"73 Style Preamp.vst3" ~/Library/Audio/Plug-Ins/Components/"73 Style Preamp.component"`
+  `xattr -cr ~/Library/Audio/Plug-Ins/VST3/"Pulse73EQ.vst3" ~/Library/Audio/Plug-Ins/Components/"Pulse73EQ.component"`
 - **Linux**: `.vst3` 를 `~/.vst3/` 에 복사
 
 ## 빌드

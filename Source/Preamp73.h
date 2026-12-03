@@ -1,4 +1,4 @@
-// 73 Style Preamp - DSP core (no JUCE dependency so it can be tested offline).
+// Pulse73EQ - DSP core (no JUCE dependency so it can be tested offline).
 // Signal flow follows the 1073 channel (EH10023):
 //   input transformer -> pre amp (gain) -> HPF -> LF/HF shelves -> presence
 //   -> class-A output amp (fixed gain, 2nd-harmonic-dominant, asymmetric clip)
