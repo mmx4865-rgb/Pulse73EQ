@@ -3,3 +3,4 @@ tests/measure
 tests/bench
 build.log
 *.tar.gz
+dist/
