@@ -1,0 +1,51 @@
+[A] alignment (REAPER delay compensation) and flat response
+  flat48: 48000 Hz, offset +0 samples, level change 97 Hz -0.02 / 1 kHz +0.00 / 7 kHz +0.02 dB
+           first 100 samples peak 0.2616 (start of file)
+  flat44: 44100 Hz, offset +0 samples, level change 97 Hz -0.02 / 1 kHz +0.00 / 7 kHz +0.01 dB
+           first 100 samples peak 0.2712 (start of file)
+  flat96: 96000 Hz, offset +0 samples, level change 97 Hz -0.02 / 1 kHz +0.00 / 7 kHz +0.03 dB
+           first 100 samples peak 0.2098 (start of file)
+
+[B] level sweep, GAIN 0: REAPER vs StudioPulse host
+     40 Hz -18 dBFS: REAPER  -21.1 dBFS   0.003%  | StudioPulse  -21.1 dBFS   0.003%
+     40 Hz  -6 dBFS: REAPER   -9.1 dBFS   0.016%  | StudioPulse   -9.1 dBFS   0.016%
+     40 Hz  +0 dBFS: REAPER   -3.1 dBFS   0.050%  | StudioPulse   -3.1 dBFS   0.050%
+     40 Hz  +3 dBFS: REAPER   -0.1 dBFS   0.088%  | StudioPulse   -0.1 dBFS   0.088%
+     40 Hz  +6 dBFS: REAPER   +2.9 dBFS   0.148%  | StudioPulse   +2.9 dBFS   0.148%
+    100 Hz -18 dBFS: REAPER  -21.0 dBFS   0.001%  | StudioPulse  -21.0 dBFS   0.001%
+    100 Hz  -6 dBFS: REAPER   -9.0 dBFS   0.004%  | StudioPulse   -9.0 dBFS   0.004%
+    100 Hz  +0 dBFS: REAPER   -3.0 dBFS   0.009%  | StudioPulse   -3.0 dBFS   0.009%
+    100 Hz  +3 dBFS: REAPER   -0.0 dBFS   0.013%  | StudioPulse   -0.0 dBFS   0.013%
+    100 Hz  +6 dBFS: REAPER   +3.0 dBFS   0.020%  | StudioPulse   +3.0 dBFS   0.020%
+   1000 Hz -18 dBFS: REAPER  -21.0 dBFS   0.001%  | StudioPulse  -21.0 dBFS   0.001%
+   1000 Hz  -6 dBFS: REAPER   -9.0 dBFS   0.003%  | StudioPulse   -9.0 dBFS   0.003%
+   1000 Hz  +0 dBFS: REAPER   -3.0 dBFS   0.005%  | StudioPulse   -3.0 dBFS   0.005%
+   1000 Hz  +3 dBFS: REAPER   -0.0 dBFS   0.008%  | StudioPulse   -0.0 dBFS   0.008%
+   1000 Hz  +6 dBFS: REAPER   +3.0 dBFS   0.011%  | StudioPulse   +3.0 dBFS   0.011%
+
+[C] GAIN knob (1 kHz, -18 dBFS in)
+  GAIN -20: REAPER  -41.0 dBFS   0.000% peak -37.9 dBFS | StudioPulse  -41.0 dBFS   0.000%
+  GAIN  +0: REAPER  -21.0 dBFS   0.001% peak -17.9 dBFS | StudioPulse  -21.0 dBFS   0.001%
+  GAIN +10: REAPER  -11.0 dBFS   0.002% peak  -7.9 dBFS | StudioPulse  -11.0 dBFS   0.002%
+  GAIN +20: REAPER   -1.0 dBFS   0.007% peak  +2.1 dBFS | StudioPulse   -1.0 dBFS   0.007%
+  GAIN +25: REAPER   +3.9 dBFS   1.285% peak  +7.0 dBFS | StudioPulse   +3.9 dBFS   1.285%
+  GAIN +30: REAPER   +5.7 dBFS  20.036% peak  +7.7 dBFS | StudioPulse   +5.7 dBFS  20.036%
+  GAIN +40: REAPER   +6.2 dBFS  38.566% peak  +8.0 dBFS | StudioPulse   +6.2 dBFS  38.566%
+
+[D] EQ (HPF 80, LOW 60 +6, MID 3.2k +6, HIGH +6)
+      40 Hz: REAPER -12.13 dB | StudioPulse -12.13 dB
+      80 Hz: REAPER  -2.62 dB | StudioPulse  -2.62 dB
+     200 Hz: REAPER  -0.23 dB | StudioPulse  -0.23 dB
+    1000 Hz: REAPER  +1.03 dB | StudioPulse  +1.03 dB
+    3200 Hz: REAPER  +6.02 dB | StudioPulse  +6.02 dB
+   10000 Hz: REAPER  +3.08 dB | StudioPulse  +3.08 dB
+   16000 Hz: REAPER  +5.07 dB | StudioPulse  +5.07 dB
+
+[E] automation GAIN 0 -> +20 dB step at 1.0 s
+  level before -24.0 dB, after -4.0 dB (step +20.0 dB)
+  largest sample step: before 0.0017, during change 0.0164, after 0.0165
+
+[F] save project -> reopen -> render
+  max difference 0.00e+00
+
+ALL CHECKS PASSED

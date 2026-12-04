@@ -42,6 +42,9 @@ GitHub에 올리면 `.github/workflows/build.yml`이 Windows/macOS 빌드를 자
   - 보고한 지연시간과 실제 지연 일치 (DAW 지연 보정용)
   - 블록 크기가 달라도 결과 동일 (실시간 재생 = 바운스)
   - 극단 설정에서 NaN/Inf 없음, 프로젝트 저장/불러오기 시 설정 유지
+  - 정지 중에 노브를 바꾼 뒤 재생/렌더를 시작하면 바로 그 값에서 시작 (재생 중 변경은 20 ms에 걸쳐 부드럽게)
+- `tests/studiopulse_host/` : StudioPulse(OBS 포크)의 VST3 호스트 코드로 불러와 측정
+- `tests/reaper/` : REAPER에서 렌더해서 측정 (지연 보정, 오토메이션, 프로젝트 저장/다시 열기)
 
 ## DAW 호환
 VST3를 지원하는 DAW(Reaper, Studio One, Cubase, Ableton Live, FL Studio, Bitwig 등)와 맥 AU(Logic)에서 사용할 수 있습니다.

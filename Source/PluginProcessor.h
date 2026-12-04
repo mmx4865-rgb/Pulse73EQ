@@ -9,6 +9,7 @@ public:
     Processor73();
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
+    void reset() override;
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
@@ -34,6 +35,10 @@ private:
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
     std::array<s73::Preamp73, 2> chans;
     size_t maxBlock = 512;
+    // Gain/output glide only while playing; a new playback or render starts at the set values.
+    std::atomic<bool> snapNext { true };
+    bool wasPlaying = false;
+    juce::int64 expectedPos = -1;
     static constexpr int osFactorLog2 = 2;   // 4x oversampling
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Processor73)
 };

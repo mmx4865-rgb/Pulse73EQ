@@ -1,6 +1,8 @@
 
 [1] Scan (VST3_PATH) - what StudioPulse lists in the filter's plug-in menu
-    [log] [VST3] scanned '<vst3 folder>/Pulse73EQ.vst3': 1 effect(s)
+    [log] [VST3] scanned '/root/.vst3/Pulse73EQ.vst3': 1 effect(s)
+    [log] [VST3] scanned '/tmp/claude-0/-home-user/5d364de3-d2ba-5316-a708-a11156b5ee6f/scratchpad/vst3dir/Pulse73EQ.vst3': 1 effect(s)
+  found: Pulse73EQ  (module Pulse73EQ)
   found: Pulse73EQ  (module Pulse73EQ)
 
 [2] Load at 48 kHz stereo (OBS default)
@@ -64,12 +66,12 @@
   largest sample step during the change 0.0165, at the new level steady state 0.0165
 
 [8] Save / restore state (as StudioPulse stores it with the scene)
-  state 462 + 0 bytes; restored plug-in output differs by at most 1.96e-05
+  state 462 + 0 bytes; restored plug-in output differs by at most 1.19e-06
 
 [9] Mono source, 44.1 kHz, reload, CPU load
   mono: out -23.0 dBFS, THD 0.0005%
   44.1 kHz: latency 61, out -23.0 dBFS, THD 0.0005%
   unload + reload: ok
-  CPU: plug-in uses 2.72 % of real time (avg), peak 3.04 %
+  CPU: plug-in uses 3.41 % of real time (avg), peak 4.33 %
 
 ALL CHECKS PASSED

@@ -61,7 +61,19 @@ void Processor73::prepareToPlay (double sampleRate, int samplesPerBlock)
     oversampler->initProcessing (maxBlock);
     oversampler->reset();
     for (auto& c : chans) { c.prepare (sampleRate * (1 << osFactorLog2)); c.setParams (readParams(), true); }
+    snapNext = true;
+    wasPlaying = false;
+    expectedPos = -1;
     setLatencySamples (juce::roundToInt (oversampler->getLatencyInSamples()));
+}
+
+void Processor73::reset()
+{
+    // host stopped processing (JUCE calls this from VST3 setProcessing(false)): clear the
+    // filter/transformer memory and start the next block at the current knob values
+    if (oversampler) oversampler->reset();
+    for (auto& c : chans) c.reset();
+    snapNext = true;
 }
 
 void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -72,8 +84,24 @@ void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuff
     for (int c = nCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
     if (nCh == 0 || buffer.getNumSamples() == 0) return;
 
+    // Knob moves glide (20 ms) during playback so they never click. But when playback or a
+    // render starts, or the play position jumps, the plug-in must start at the knob values
+    // already set, not glide to them from whatever was there before (renders would otherwise
+    // depend on the order the knobs were moved in while stopped).
+    bool snap = snapNext.exchange (false);
+    if (auto* ph = getPlayHead())
+        if (auto pos = ph->getPosition())
+        {
+            const bool playing = pos->getIsPlaying();
+            const auto t = pos->getTimeInSamples();
+            if (playing && (! wasPlaying || (t.hasValue() && expectedPos >= 0 && *t != expectedPos)))
+                snap = true;
+            wasPlaying = playing;
+            expectedPos = (playing && t.hasValue()) ? *t + buffer.getNumSamples() : -1;
+        }
+
     auto p = readParams();
-    for (int c = 0; c < nCh; ++c) chans[(size_t) c].setParams (p);
+    for (int c = 0; c < nCh; ++c) chans[(size_t) c].setParams (p, snap);
 
     juce::dsp::AudioBlock<float> whole (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) buffer.getNumSamples());
     // hosts may send blocks larger than announced: process in chunks

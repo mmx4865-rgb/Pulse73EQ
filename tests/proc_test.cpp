@@ -123,6 +123,52 @@ int main()
             CHECK (finite, "NaN/Inf output");
         }
 
+    // 5) transport: knob moved while stopped -> playback/render starts at the new value (no glide);
+    //    knob moved while playing -> still glides (no click); reset() also snaps
+    {
+        struct FakeHead : juce::AudioPlayHead {
+            bool playing = false; juce::int64 pos = 0;
+            juce::Optional<PositionInfo> getPosition() const override {
+                PositionInfo i; i.setIsPlaying (playing); i.setTimeInSamples (pos); return i; }
+        } head;
+        auto p = make (48000, 512, 2, 2);
+        p->setPlayHead (&head);
+        auto tone = testSignal (48000, 2, 0.05f);
+        juce::MidiBuffer midi;
+        auto block = [&] (int start) {
+            juce::AudioBuffer<float> b (2, 512);
+            for (int c = 0; c < 2; ++c) b.copyFrom (c, 0, tone, c, start, 512);
+            p->processBlock (b, midi);
+            if (head.playing) head.pos += 512;
+            return b; };
+        auto rms = [] (const juce::AudioBuffer<float>& b) { return b.getRMSLevel (0, 0, b.getNumSamples()); };
+        for (int i = 0; i < 20; ++i) block (i * 512);           // stopped, gain 0 dB
+        setParam (*p, "gain", 20);                               // turned while stopped
+        for (int i = 0; i < 3; ++i) block (i * 512);            // still stopped
+        head.playing = true; head.pos = 0;                       // play / render from start
+        auto first = block (24000);
+        float steady = 0; for (int i = 1; i < 40; ++i) steady = rms (block (24000 + i * 512));
+        double startDb = 20 * std::log10 (rms (first) / steady);
+        printf ("transport start after a stopped knob change: first block %.2f dB vs steady\n", startDb);
+        CHECK (std::abs (startDb) < 0.5, "playback start glides from the old gain");
+
+        setParam (*p, "gain", 0);                                // turned while playing
+        auto during = block (24000 + 40 * 512);
+        double duringDb = 20 * std::log10 (rms (during) / steady);
+        printf ("knob moved during playback: first block %.2f dB vs old level (glides, no jump)\n", duringDb);
+        CHECK (duringDb > -15, "change during playback jumped instead of gliding");
+
+        head.playing = false;
+        setParam (*p, "gain", 20);
+        p->reset();
+        head.playing = false;
+        for (int i = 0; i < 1; ++i) {}
+        auto afterReset = block (24000);
+        double resetDb = 20 * std::log10 (rms (afterReset) / steady);
+        printf ("after reset(): first block %.2f dB vs +20 dB steady\n", resetDb);
+        CHECK (std::abs (resetDb) < 1.5, "reset() did not snap to the knob value");
+    }
+
     // 4) state save / restore
     {
         auto a = make (48000, 512, 2, 2);
