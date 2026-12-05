@@ -20,6 +20,7 @@ APVTS::ParameterLayout Processor73::createLayout()
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "phase", 1 }, "Phase", false));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "iron", 1 }, "Iron", NormalisableRange<float> (0.f, 200.f, 1.f), 100.f, AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String ((int) v) + " %"; })));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "out", 1 }, "Output", NormalisableRange<float> (-30.f, 12.f, 0.1f), 0.f, AudioParameterFloatAttributes().withStringFromValueFunction (db)));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass", false));
     return l;
 }
 
@@ -64,8 +65,17 @@ void Processor73::prepareToPlay (double sampleRate, int samplesPerBlock)
     snapNext = true;
     wasPlaying = false;
     expectedPos = -1;
-    setLatencySamples (juce::roundToInt (oversampler->getLatencyInSamples()));
+    const int L = juce::roundToInt (oversampler->getLatencyInSamples());
+    setLatencySamples (L);
+    dryDelay.setSize (2, juce::jmax (1, L));
+    dryDelay.clear();
+    dryBuf.setSize (2, (int) maxBlock);
+    dryPos = 0;
+    bypassMix = apvts.getRawParameterValue ("bypass")->load() > 0.5f ? 1.f : 0.f;
+    bypassStep = (float) (1.0 / (0.015 * sampleRate));
 }
+
+juce::AudioProcessorParameter* Processor73::getBypassParameter() const { return apvts.getParameter ("bypass"); }
 
 void Processor73::reset()
 {
@@ -73,10 +83,14 @@ void Processor73::reset()
     // filter/transformer memory and start the next block at the current knob values
     if (oversampler) oversampler->reset();
     for (auto& c : chans) c.reset();
+    dryDelay.clear();
     snapNext = true;
 }
 
-void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) { process (buffer, false); }
+void Processor73::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) { process (buffer, true); }
+
+void Processor73::process (juce::AudioBuffer<float>& buffer, bool forceBypass)
 {
     juce::ScopedNoDenormals noDenormals;
     const int numIn = getTotalNumInputChannels(), numOut = getTotalNumOutputChannels();
@@ -102,12 +116,40 @@ void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuff
 
     auto p = readParams();
     for (int c = 0; c < nCh; ++c) chans[(size_t) c].setParams (p, snap);
+    const float bypassTarget = (forceBypass || apvts.getRawParameterValue ("bypass")->load() > 0.5f) ? 1.f : 0.f;
+    if (snap) bypassMix = bypassTarget;
 
+    // non-finite input (a broken plug-in before us) is treated as silence
+    for (int c = 0; c < nCh; ++c)
+    {
+        auto* d = buffer.getWritePointer (c);
+        for (int i = 0; i < buffer.getNumSamples(); ++i) if (! std::isfinite (d[i])) d[i] = 0;
+    }
+    // bypass: a latency-delayed copy of the input is kept all the time, so (un)bypass
+    // is a click-free crossfade with no shift in time
+    const int L = dryDelay.getNumSamples();
+    float mixEnd = bypassMix;
     juce::dsp::AudioBlock<float> whole (buffer.getArrayOfWritePointers(), (size_t) nCh, (size_t) buffer.getNumSamples());
     // hosts may send blocks larger than announced: process in chunks
     for (size_t start = 0; start < whole.getNumSamples(); start += maxBlock)
     {
-        auto block = whole.getSubBlock (start, juce::jmin (maxBlock, whole.getNumSamples() - start));
+        const int n = (int) juce::jmin (maxBlock, whole.getNumSamples() - start);
+        auto block = whole.getSubBlock (start, (size_t) n);
+        for (int c = 0; c < nCh; ++c)
+        {
+            auto* d = block.getChannelPointer ((size_t) c);
+            auto* line = dryDelay.getWritePointer (c);
+            auto* o = dryBuf.getWritePointer (c);
+            int pos = dryPos;
+            for (int i = 0; i < n; ++i)
+            {
+                o[i] = line[pos];
+                line[pos] = d[i];
+                if (++pos == L) pos = 0;
+            }
+        }
+        dryPos = (dryPos + n) % L;
+
         auto os = oversampler->processSamplesUp (block);
         for (size_t c = 0; c < os.getNumChannels(); ++c)
         {
@@ -117,6 +159,21 @@ void Processor73::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuff
                 d[i] = (float) dsp.process (d[i]);
         }
         oversampler->processSamplesDown (block);
+
+        if (bypassMix > 0 || bypassTarget > 0)
+            for (int c = 0; c < nCh; ++c)
+            {
+                auto* d = block.getChannelPointer ((size_t) c);
+                auto* o = dryBuf.getReadPointer (c);
+                float m = bypassMix;
+                for (int i = 0; i < n; ++i)
+                {
+                    m += juce::jlimit (-bypassStep, bypassStep, bypassTarget - m);
+                    d[i] += (o[i] - d[i]) * m;
+                }
+                mixEnd = m;
+            }
+        bypassMix = mixEnd;
     }
 
     // mono in -> stereo out: duplicate the processed channel

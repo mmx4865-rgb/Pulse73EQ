@@ -1,0 +1,43 @@
+[1] DC offset at the output
+     40 Hz in 0.70 FS, gain  +0, iron 200%: DC -2.16e-10 FS (-190 dB re tone)
+     40 Hz in 0.70 FS, gain  +0, iron 100%: DC 5.26e-10 FS (-182 dB re tone)
+    100 Hz in 0.25 FS, gain +20, iron 200%: DC -4.44e-09 FS (-175 dB re tone)
+   1000 Hz in 0.70 FS, gain  +0, iron 100%: DC -9.86e-09 FS (-157 dB re tone)
+[2] recovery after NaN/Inf input
+  NaN burst: output finite 1 s later: yes, other channel clean: yes
+  Inf burst: output finite 1 s later: yes, other channel clean: yes
+[3] clicks on parameter changes (burst above the steady-state HF content)
+  midDb -18 -> +18 (360 Hz)      burst  -60.4 dB, steady  -60.5 dB ->  +0.1 dB
+  lfDb -16 -> +16 (110 Hz)       burst  -61.8 dB, steady  -61.8 dB ->  -0.0 dB
+  hfDb -16 -> +16                burst  -62.3 dB, steady  -62.3 dB ->  +0.1 dB
+  iron 0 -> 200 %                burst  -62.3 dB, steady  -62.3 dB ->  -0.0 dB
+  eqIn on -> off (mid +18)       burst  -58.6 dB, steady  -59.0 dB ->  +0.5 dB
+  hpf off -> 300 Hz              burst  -54.3 dB, steady  -58.3 dB ->  +3.9 dB
+  midFreq 360 -> 7200 (+18)      burst  -58.2 dB, steady  -58.9 dB ->  +0.8 dB
+  lfFreq 35 -> 220 (lf +16)      burst  -60.5 dB, steady  -60.7 dB ->  +0.2 dB
+  gain 0 -> +5                   burst  -61.1 dB, steady  -61.1 dB ->  -0.0 dB
+  phase                          burst  -61.2 dB, steady  -62.3 dB ->  +1.1 dB
+  out 0 -> -20                   burst  -57.4 dB, steady  -57.8 dB ->  +0.4 dB
+  bypass on                      burst  -59.0 dB, steady  -59.0 dB ->  -0.0 dB
+  bypass off                     burst  -60.7 dB, steady  -60.9 dB ->  +0.2 dB
+[4] zipper noise during slow EQ sweeps
+  block   64:  -60.1 dB (static  -62.3)
+  block  512:  -60.1 dB (static  -62.3)
+  block 4096:  -60.1 dB (static  -62.3)
+[5] host bypass timing
+  reported latency 61, bypassed impulse delay 61
+  plug-in provides its own bypass parameter: yes
+[6] aliasing (strongest non-harmonic tone re fundamental)
+     7000 Hz 0.9 FS gain  +0: worst alias  -96.6 dB at 6989 Hz
+    10474 Hz 0.5 FS gain +10: worst alias  -94.5 dB at 10462 Hz
+    15000 Hz 0.9 FS gain  +5: worst alias  -94.3 dB at 15011 Hz
+[7] silence and denormals
+  peak after 10 s of silence 0.00e+00 (-600 dBFS), CPU on silence 2.36% of one core
+[8] sample-rate consistency (gain 0, mid 3.2k +12, hf +10, lf 60 +8, hpf 50)
+   96000:  -5.15   2.70  -0.45   1.87  12.06   4.87   6.47   8.37   9.27
+   44100:  -5.15   2.70  -0.45   1.87  12.06   4.79   6.40   8.34   9.22   max diff vs 96k 0.08 dB
+   48000:  -5.15   2.70  -0.45   1.87  12.06   4.80   6.42   8.34   9.23   max diff vs 96k 0.06 dB
+  192000:  -5.15   2.70  -0.45   1.87  12.07   4.88   6.49   8.38   9.27   max diff vs 96k 0.02 dB
+          (tones: 30 60 100 1k 3.2k 8k 12k 16k 19k Hz)
+
+ALL AUDIT CHECKS PASSED

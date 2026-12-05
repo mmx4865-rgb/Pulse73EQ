@@ -15,6 +15,7 @@
 | PHASE | 위상 반전 |
 | IRON | 트랜스 철심 포화량 0–200 % (저역·고레벨에서 주로 작동) |
 | OUTPUT | 출력 레벨 -30 ~ +12 dB |
+| (Bypass) | DAW의 바이패스 버튼. 지연시간을 맞춘 원음으로 15 ms 크로스페이드 (타이밍 어긋남·클릭 없음) |
 
 ## 모델링 근거와 한계
 - 증폭부(2차 고조파 위주, 클리핑 지점)는 ngspice로 BA283 회로를 시뮬레이션한 결과에 맞췄습니다.
@@ -43,6 +44,9 @@ GitHub에 올리면 `.github/workflows/build.yml`이 Windows/macOS 빌드를 자
   - 블록 크기가 달라도 결과 동일 (실시간 재생 = 바운스)
   - 극단 설정에서 NaN/Inf 없음, 프로젝트 저장/불러오기 시 설정 유지
   - 정지 중에 노브를 바꾼 뒤 재생/렌더를 시작하면 바로 그 값에서 시작 (재생 중 변경은 20 ms에 걸쳐 부드럽게)
+- `tests/audit.cpp` : 정밀 검사 (`./build/Audit`, 결과 `tests/audit-result-linux.txt`)
+  - 출력 DC, NaN/Inf 입력 후 복구, 파라미터 변경 시 클릭, 큰 블록(4096)에서 EQ 오토메이션 지퍼 노이즈
+  - DAW 바이패스 시 지연 유지, 에일리어싱, 무음/디노멀, 샘플레이트별 응답 일치
 - `tests/studiopulse_host/` : StudioPulse(OBS 포크)의 VST3 호스트 코드로 불러와 측정
 - `tests/reaper/` : REAPER에서 렌더해서 측정 (지연 보정, 오토메이션, 프로젝트 저장/다시 열기)
 

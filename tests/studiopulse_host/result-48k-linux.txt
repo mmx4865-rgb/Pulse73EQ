@@ -1,8 +1,6 @@
 
 [1] Scan (VST3_PATH) - what StudioPulse lists in the filter's plug-in menu
     [log] [VST3] scanned '/root/.vst3/Pulse73EQ.vst3': 1 effect(s)
-    [log] [VST3] scanned '/tmp/claude-0/-home-user/5d364de3-d2ba-5316-a708-a11156b5ee6f/scratchpad/vst3dir/Pulse73EQ.vst3': 1 effect(s)
-  found: Pulse73EQ  (module Pulse73EQ)
   found: Pulse73EQ  (module Pulse73EQ)
 
 [2] Load at 48 kHz stereo (OBS default)
@@ -33,7 +31,7 @@
      40Hz    +0dBFS |   -3.1 dBFS   0.050%   -74   -67 |   -3.1 dBFS   0.050%
      40Hz    +3dBFS |   -0.1 dBFS   0.088%   -71   -62 |   -0.1 dBFS   0.088%
      40Hz    +6dBFS |   +2.9 dBFS   0.148%   -69   -57 |   +2.9 dBFS   0.148%
-    100Hz   -18dBFS |  -21.0 dBFS   0.001%  -100  -126 |  -21.0 dBFS   0.001%
+    100Hz   -18dBFS |  -21.0 dBFS   0.001%  -100  -125 |  -21.0 dBFS   0.001%
     100Hz    -6dBFS |   -9.0 dBFS   0.004%   -88  -102 |   -9.0 dBFS   0.004%
     100Hz    +0dBFS |   -3.0 dBFS   0.009%   -82   -90 |   -3.0 dBFS   0.009%
     100Hz    +3dBFS |   -0.0 dBFS   0.013%   -79   -84 |   -0.0 dBFS   0.013%
@@ -45,7 +43,7 @@
    1000Hz    +6dBFS |   +3.0 dBFS   0.011%   -79   -96 |   +3.0 dBFS   0.011%
 
 [5] GAIN knob (1 kHz, input -18 dBFS)
-  GAIN -20 dB -> out  -41.0 dBFS, THD   0.000%, H2  -123 dB, H3  -153 dB
+  GAIN -20 dB -> out  -41.0 dBFS, THD   0.000%, H2  -123 dB, H3  -166 dB
   GAIN  +0 dB -> out  -21.0 dBFS, THD   0.001%, H2  -103 dB, H3  -144 dB
   GAIN +10 dB -> out  -11.0 dBFS, THD   0.002%, H2   -93 dB, H3  -124 dB
   GAIN +20 dB -> out   -1.0 dBFS, THD   0.007%, H2   -83 dB, H3  -104 dB
@@ -54,9 +52,9 @@
   GAIN +40 dB -> out   +6.2 dBFS, THD  38.566%, H2   -40 dB, H3   -10 dB
 
 [6] EQ through the host vs. DSP core (HPF 80, LOW 60 Hz +6, MID 3.2k +6, HIGH +6), response rel. input
-      40 Hz: StudioPulse -12.13 dB, core -12.13 dB
-      80 Hz: StudioPulse  -2.62 dB, core  -2.62 dB
-     200 Hz: StudioPulse  -0.23 dB, core  -0.23 dB
+      40 Hz: StudioPulse -12.15 dB, core -12.13 dB
+      80 Hz: StudioPulse  -2.63 dB, core  -2.62 dB
+     200 Hz: StudioPulse  -0.24 dB, core  -0.23 dB
     1000 Hz: StudioPulse  +1.03 dB, core  +1.03 dB
     3200 Hz: StudioPulse  +6.02 dB, core  +6.02 dB
    10000 Hz: StudioPulse  +3.08 dB, core  +3.08 dB
@@ -66,12 +64,12 @@
   largest sample step during the change 0.0165, at the new level steady state 0.0165
 
 [8] Save / restore state (as StudioPulse stores it with the scene)
-  state 462 + 0 bytes; restored plug-in output differs by at most 1.19e-06
+  state 465 + 0 bytes; restored plug-in output differs by at most 1.19e-06
 
 [9] Mono source, 44.1 kHz, reload, CPU load
   mono: out -23.0 dBFS, THD 0.0005%
   44.1 kHz: latency 61, out -23.0 dBFS, THD 0.0005%
   unload + reload: ok
-  CPU: plug-in uses 3.41 % of real time (avg), peak 4.33 %
+  CPU: plug-in uses 2.90 % of real time (avg), peak 3.66 %
 
 ALL CHECKS PASSED

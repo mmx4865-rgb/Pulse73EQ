@@ -12,6 +12,8 @@ public:
     void reset() override;
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    juce::AudioProcessorParameter* getBypassParameter() const override;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
@@ -32,6 +34,13 @@ public:
 
 private:
     s73::Params readParams() const;
+    void process (juce::AudioBuffer<float>&, bool forceBypass);
+    // bypass: dry signal delayed by the plug-in latency, crossfaded, so toggling
+    // bypass neither clicks nor shifts the track in time
+    juce::AudioBuffer<float> dryDelay, dryBuf;
+    int dryPos = 0;
+    float bypassMix = 0;      // 0 = processed, 1 = bypassed
+    float bypassStep = 0.001f;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
     std::array<s73::Preamp73, 2> chans;
     size_t maxBlock = 512;
